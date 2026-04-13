@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>能力、才华与外貌评价实验</title>
+  <style>
+    :root{
+      --bg:#f8fafc;
+      --card:#ffffff;
+      --line:#e2e8f0;
+      --text:#0f172a;
+      --muted:#64748b;
+      --subtle:#94a3b8;
+      --dark:#111827;
+      --accent:#ec4899;
+      --accent2:#8b5cf6;
+      --success:#16a34a;
+      --warnBg:#fffbeb;
+      --warnLine:#fde68a;
+      --warnText:#92400e;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      background:var(--bg);
+      color:var(--text);
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+      line-height:1.6;
+    }
+    .container{
+      max-width:1200px;
+      margin:0 auto;
+      padding:24px 16px 40px;
+    }
+    .grid{display:grid;gap:16px}
+    .top-grid{grid-template-columns:1.3fr .7fr}
+    .two-col{grid-template-columns:1fr 1fr}
+    .stats-grid{grid-template-columns:repeat(2,1fr)}
+    .three-col{grid-template-columns:repeat(3,1fr)}
+    .main-bottom{grid-template-columns:1fr .9fr}
+    .card{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:24px;
+      padding:24px;
+      box-shadow:0 1px 3px rgba(15,23,42,.06);
+    }
+    .small-card{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:16px;
+      box-shadow:0 1px 3px rgba(15,23,42,.05);
+    }
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:6px 12px;
+      border-radius:999px;
+      background:#f1f5f9;
+      color:#475569;
+      font-size:14px;
+    }
+    h1,h2,h3,p{margin:0}
+    h1{font-size:38px;line-height:1.2;margin-top:10px}
+    h2{font-size:28px;line-height:1.3}
+    h3{font-size:28px;line-height:1.3}
+    .muted{color:var(--muted)}
+    .subtle{color:var(--subtle)}
+    .mt-8{margin-top:8px}
+    .mt-12{margin-top:12px}
+    .mt-16{margin-top:16px}
+    .mt-20{margin-top:20px}
+    .mt-24{margin-top:24px}
+    .mt-28{margin-top:28px}
+    .mb-8{margin-bottom:8px}
+    .mb-12{margin-bottom:12px}
+    .mb-16{margin-bottom:16px}
+    .mb-20{margin-bottom:20px}
+    .warn{
+      margin-top:16px;
+      background:var(--warnBg);
+      border:1px solid var(--warnLine);
+      color:var(--warnText);
+      border-radius:16px;
+      padding:14px 16px;
+      font-size:14px;
+    }
+    .btn{
+      appearance:none;
+      border:none;
+      cursor:pointer;
+      border-radius:16px;
+      padding:12px 16px;
+      font-size:14px;
+      font-weight:600;
+      transition:.18s ease;
+    }
+    .btn:hover{transform:translateY(-1px)}
+    .btn-dark{background:var(--dark);color:#fff}
+    .btn-light{background:#fff;color:#334155;border:1px solid var(--line)}
+    .btn-green{background:var(--success);color:#fff}
+    .btn-row{display:grid;gap:12px}
+    .metric-title{font-size:14px;color:var(--muted)}
+    .metric-value{font-size:28px;font-weight:800;margin-top:4px}
+    .metric-sub{font-size:12px;color:var(--subtle);margin-top:2px}
+    .section-head{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+    .pill{
+      background:#f1f5f9;
+      border-radius:999px;
+      padding:8px 14px;
+      font-size:14px;
+      color:#475569;
+      font-weight:600;
+    }
+    .soft{
+      background:#f8fafc;
+      border:1px solid var(--line);
+      border-radius:22px;
+      padding:18px;
+    }
+    .upload-grid{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+    .upload-box{
+      background:#fff;
+      border:1px dashed #cbd5e1;
+      border-radius:16px;
+      padding:16px;
+      font-size:14px;
+      color:#475569;
+    }
+    input[type="file"]{display:block;width:100%;margin-top:8px}
+    ul{margin:0;padding-left:18px}
+    .candidate-card{
+      border:1px solid var(--line);
+      border-radius:22px;
+      padding:20px;
+      background:#fff;
+      box-shadow:0 1px 3px rgba(15,23,42,.05);
+    }
+    .candidate-title{font-size:20px;font-weight:700;margin-bottom:10px}
+    .candidate-card ul{padding-left:18px}
+    .image-wrap{
+      border:1px solid #f1f5f9;
+      border-radius:24px;
+      overflow:hidden;
+      background:#f8fafc;
+      min-height:320px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .image-wrap img{
+      width:100%;
+      height:320px;
+      object-fit:cover;
+      display:block;
+    }
+    .fallbackA,.fallbackB{
+      width:100%;
+      height:320px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:#fff;
+      text-align:center;
+      padding:20px;
+      font-weight:600;
+    }
+    .fallbackA{background:linear-gradient(135deg,#475569,#0f172a)}
+    .fallbackB{background:linear-gradient(135deg,#f472b6,#a855f7)}
+    .img-subtitle{font-size:14px;color:var(--muted);margin-top:-4px;margin-bottom:12px}
+    .score-grid{display:grid;gap:16px;grid-template-columns:1fr 1fr .9fr}
+    .range-row{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      margin-bottom:10px;
+    }
+    .score-bubble{
+      padding:4px 10px;
+      border-radius:999px;
+      background:#f1f5f9;
+      font-size:14px;
+      font-weight:700;
+      color:#334155;
+    }
+    input[type="range"]{width:100%}
+    .range-labels{
+      display:flex;
+      justify-content:space-between;
+      font-size:12px;
+      color:var(--subtle);
+      margin-top:6px;
+    }
+    .text-input{
+      width:100%;
+      padding:10px 12px;
+      border-radius:12px;
+      border:1px solid var(--line);
+      font-size:14px;
+    }
+    .result-grid{display:grid;gap:16px;grid-template-columns:repeat(3,1fr)}
+    .bar-wrap{
+      height:12px;
+      border-radius:999px;
+      background:#f1f5f9;
+      overflow:hidden;
+    }
+    .barA,.barB{
+      height:12px;border-radius:999px;
+    }
+    .barA{background:#111827}
+    .barB{background:#94a3b8}
+    .row-flex{
+      display:flex;justify-content:space-between;gap:12px;align-items:center;
+      font-size:14px;color:#475569;margin-bottom:6px;
+    }
+    .interpret{
+      background:#f8fafc;
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:18px;
+      font-size:14px;
+      color:#334155;
+      line-height:1.9;
+    }
+    .tips li{margin-bottom:6px}
+    .hidden{display:none !important}
+    .center{display:flex;align-items:center;justify-content:center}
+    .space-y-16 > * + *{margin-top:16px}
+    .space-y-12 > * + *{margin-top:12px}
+    .space-y-8 > * + *{margin-top:8px}
+    .preview-note{font-size:12px;color:var(--subtle);margin-top:8px}
+    @media (max-width: 960px){
+      .top-grid,.main-bottom,.score-grid,.result-grid,.three-col,.two-col{grid-template-columns:1fr}
+      .stats-grid{grid-template-columns:1fr 1fr}
+      .upload-grid{grid-template-columns:1fr}
+      h1{font-size:30px}
+      h2,h3{font-size:24px}
+    }
+    @media (max-width: 640px){
+      .container{padding:16px 12px 32px}
+      .card{padding:18px}
+      .stats-grid{grid-template-columns:1fr}
+      .metric-value{font-size:24px}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="grid top-grid">
+      <div class="card">
+        <div class="badge">课堂互动投票原型</div>
+        <h1>能力、才华与外貌评价实验</h1>
+        <p class="muted mt-16">
+          这个网站用于课堂展示：先让同学分别依据文字、图片、以及文字加图片进行打分，再对比三轮结果，讨论外貌是否会影响对一个人的整体判断。
+        </p>
+        <div class="warn">
+          使用提醒：建议在讲解结尾进行去偏见说明。这个活动的目的不是强化“看脸”，而是帮助同学意识到：我们口头上说重视能力，真实评分时却可能被外貌悄悄影响。
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 style="font-size:22px">控制台</h2>
+        <div class="grid stats-grid mt-16">
+          <div class="small-card">
+            <div class="metric-title">完整投票组数</div>
+            <div class="metric-value" id="completeSets">0</div>
+            <div class="metric-sub">三轮都完成才算 1 组</div>
+          </div>
+          <div class="small-card">
+            <div class="metric-title">已提交总票数</div>
+            <div class="metric-value" id="totalVotes">0</div>
+            <div class="metric-sub">三轮累计提交数</div>
+          </div>
+        </div>
+        <div class="btn-row mt-16">
+          <button class="btn btn-dark" id="exportBtn">导出结果 JSON</button>
+          <button class="btn btn-light" id="resetBtn">清空本机数据</button>
+        </div>
+        <p class="preview-note mt-12">
+          当前版本为前端本地版，数据保存在本浏览器 localStorage 中。适合同一设备演示，或课堂分组轮流投票。
+        </p>
+      </div>
+    </div>
+
+    <div class="card mt-16">
+      <div class="section-head">
+        <div>
+          <div class="metric-title">当前投票环节</div>
+          <h2 id="roundTitle">第一轮：只看文字描述</h2>
+        </div>
+        <div class="pill" id="roundPill">第 1 / 3 轮</div>
+      </div>
+
+      <div class="grid two-col mt-20">
+        <div class="soft">
+          <div class="metric-title mb-12">可选：上传 A / B 的图片用于第 2、3 轮展示</div>
+          <div class="upload-grid">
+            <label class="upload-box">
+              <div><strong>上传 A 的图片</strong></div>
+              <input type="file" id="uploadA" accept="image/*" />
+              <div class="preview-note" id="previewAInfo">未上传</div>
+            </label>
+            <label class="upload-box">
+              <div><strong>上传 B 的图片</strong></div>
+              <input type="file" id="uploadB" accept="image/*" />
+              <div class="preview-note" id="previewBInfo">未上传</div>
+            </label>
+          </div>
+        </div>
+
+        <div class="soft">
+          <div class="metric-title mb-12">投票说明</div>
+          <ul class="muted">
+            <li>评分区间为 1 到 10 分，分数越高表示你越认可这个人。</li>
+            <li>第 1 轮只看文字，第 2 轮只看图片，第 3 轮同时看两者。</li>
+            <li>课堂演示建议让每位同学三轮都打分，再统一查看统计结果。</li>
+          </ul>
+        </div>
+      </div>
+
+      <div id="round1View" class="grid two-col mt-20">
+        <div class="candidate-card">
+          <div class="candidate-title">A 的文字描述</div>
+          <ul class="muted">
+            <li>学习能力强，做事认真，能独立解决问题</li>
+            <li>有艺术特长，表达清晰，组织能力较好</li>
+            <li>和同学合作时比较耐心，也愿意帮助别人</li>
+          </ul>
+        </div>
+        <div class="candidate-card">
+          <div class="candidate-title">B 的文字描述</div>
+          <ul class="muted">
+            <li>完成任务比较慢，需要别人提醒</li>
+            <li>才艺表现一般，表达和组织能力普通</li>
+            <li>合作时偶尔会分心，稳定性稍弱</li>
+          </ul>
+        </div>
+      </div>
+
+      <div id="round2View" class="grid two-col mt-20 hidden">
+        <div class="candidate-card">
+          <div class="candidate-title">A 的图片</div>
+          <div class="img-subtitle">只看外貌印象打分</div>
+          <div class="image-wrap" id="aImageWrap">
+            <div class="fallbackA">未上传图片 · 使用示意图</div>
+          </div>
+        </div>
+        <div class="candidate-card">
+          <div class="candidate-title">B 的图片</div>
+          <div class="img-subtitle">只看外貌印象打分</div>
+          <div class="image-wrap" id="bImageWrap">
+            <div class="fallbackB">未上传图片 · 使用示意图</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="round3View" class="grid two-col mt-20 hidden">
+        <div class="space-y-16">
+          <div class="candidate-card">
+            <div class="candidate-title">A</div>
+            <div class="img-subtitle">文字 + 图片综合呈现</div>
+            <div class="image-wrap" id="aImageWrap2">
+              <div class="fallbackA">未上传图片 · 使用示意图</div>
+            </div>
+          </div>
+          <div class="candidate-card">
+            <div class="candidate-title">A 的文字描述</div>
+            <ul class="muted">
+              <li>学习能力强，做事认真，能独立解决问题</li>
+              <li>有艺术特长，表达清晰，组织能力较好</li>
+              <li>和同学合作时比较耐心，也愿意帮助别人</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="space-y-16">
+          <div class="candidate-card">
+            <div class="candidate-title">B</div>
+            <div class="img-subtitle">文字 + 图片综合呈现</div>
+            <div class="image-wrap" id="bImageWrap2">
+              <div class="fallbackB">未上传图片 · 使用示意图</div>
+            </div>
+          </div>
+          <div class="candidate-card">
+            <div class="candidate-title">B 的文字描述</div>
+            <ul class="muted">
+              <li>完成任务比较慢，需要别人提醒</li>
+              <li>才艺表现一般，表达和组织能力普通</li>
+              <li>合作时偶尔会分心，稳定性稍弱</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="score-grid mt-24">
+        <div class="small-card">
+          <div class="range-row">
+            <div class="metric-title">给 A 打分</div>
+            <div class="score-bubble"><span id="aScoreLabel">8</span> / 10</div>
+          </div>
+          <input type="range" id="aScore" min="1" max="10" step="1" value="8" />
+          <div class="range-labels"><span>1 分</span><span>5 分</span><span>10 分</span></div>
+        </div>
+
+        <div class="small-card">
+          <div class="range-row">
+            <div class="metric-title">给 B 打分</div>
+            <div class="score-bubble"><span id="bScoreLabel">4</span> / 10</div>
+          </div>
+          <input type="range" id="bScore" min="1" max="10" step="1" value="4" />
+          <div class="range-labels"><span>1 分</span><span>5 分</span><span>10 分</span></div>
+        </div>
+
+        <div class="small-card">
+          <div class="metric-title mb-12">提交本轮投票</div>
+          <input class="text-input" id="voterName" placeholder="可填写姓名或学号，也可留空匿名" />
+          <button class="btn btn-dark mt-16" style="width:100%" id="submitBtn">提交本轮评分</button>
+          <button class="btn btn-green mt-16 hidden" style="width:100%" id="nextBtn">进入下一轮</button>
+          <p class="preview-note mt-12" id="submitHint">同一设备可连续进行多组投票，结果会累计。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid main-bottom mt-16">
+      <div class="card">
+        <h3>投票结果看板</h3>
+        <p class="muted mt-12">下面展示的是三轮中 A 与 B 的平均得分。建议在班级投票结束后，先让同学观察差异，再讨论“外貌是否影响了整体判断”。</p>
+
+        <div class="result-grid mt-20">
+          <div class="small-card">
+            <div class="metric-title mb-12">第一轮：只看文字</div>
+
+            <div class="row-flex"><span>A</span><span id="r1A">0.00</span></div>
+            <div class="bar-wrap"><div class="barA" id="r1ABar" style="width:0%"></div></div>
+
+            <div class="row-flex mt-12"><span>B</span><span id="r1B">0.00</span></div>
+            <div class="bar-wrap"><div class="barB" id="r1BBar" style="width:0%"></div></div>
+          </div>
+
+          <div class="small-card">
+            <div class="metric-title mb-12">第二轮：只看图片</div>
+
+            <div class="row-flex"><span>A</span><span id="r2A">0.00</span></div>
+            <div class="bar-wrap"><div class="barA" id="r2ABar" style="width:0%"></div></div>
+
+            <div class="row-flex mt-12"><span>B</span><span id="r2B">0.00</span></div>
+            <div class="bar-wrap"><div class="barB" id="r2BBar" style="width:0%"></div></div>
+          </div>
+
+          <div class="small-card">
+            <div class="metric-title mb-12">第三轮：图文结合</div>
+
+            <div class="row-flex"><span>A</span><span id="r3A">0.00</span></div>
+            <div class="bar-wrap"><div class="barA" id="r3ABar" style="width:0%"></div></div>
+
+            <div class="row-flex mt-12"><span>B</span><span id="r3B">0.00</span></div>
+            <div class="bar-wrap"><div class="barB" id="r3BBar" style="width:0%"></div></div>
+          </div>
+        </div>
+
+        <div class="grid three-col mt-20">
+          <div class="small-card">
+            <div class="metric-title">第一轮偏向人数</div>
+            <div class="metric-value" style="font-size:22px" id="r1Pref">A 0 / B 0</div>
+            <div class="metric-sub" id="r1Tie">平票 0 人</div>
+          </div>
+          <div class="small-card">
+            <div class="metric-title">第二轮偏向人数</div>
+            <div class="metric-value" style="font-size:22px" id="r2Pref">A 0 / B 0</div>
+            <div class="metric-sub" id="r2Tie">平票 0 人</div>
+          </div>
+          <div class="small-card">
+            <div class="metric-title">第三轮偏向人数</div>
+            <div class="metric-value" style="font-size:22px" id="r3Pref">A 0 / B 0</div>
+            <div class="metric-sub" id="r3Tie">平票 0 人</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>结果解读</h3>
+        <div class="interpret mt-16" id="interpretation">
+          暂无结果。先完成几轮投票，再看班级整体倾向。
+        </div>
+
+        <div class="small-card mt-16">
+          <div class="metric-title" style="font-weight:700;color:#334155">课堂讲解建议</div>
+          <ul class="muted tips mt-12">
+            <li>1. 先问同学：你在第一轮为什么给 A 更高或更低的分？</li>
+            <li>2. 再问：第二轮里，图片是否改变了你的第一印象？</li>
+            <li>3. 最后追问：第三轮中，你到底是在评价能力，还是也被外貌带偏了？</li>
+            <li>4. 收尾时强调：活动不是为了评判长相，而是为了识别隐性偏见与“光环效应”。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "bias_vote_site_static_v1";
+    const IMAGE_STORAGE_KEY = "bias_vote_site_images_v1";
+
+    const INITIAL_DATA = {
+      round1: [],
+      round2: [],
+      round3: []
+    };
+
+    let currentRound = 1;
+    let submitted = false;
+
+    const els = {
+      roundTitle: document.getElementById("roundTitle"),
+      roundPill: document.getElementById("roundPill"),
+      round1View: document.getElementById("round1View"),
+      round2View: document.getElementById("round2View"),
+      round3View: document.getElementById("round3View"),
+
+      aScore: document.getElementById("aScore"),
+      bScore: document.getElementById("bScore"),
+      aScoreLabel: document.getElementById("aScoreLabel"),
+      bScoreLabel: document.getElementById("bScoreLabel"),
+      voterName: document.getElementById("voterName"),
+      submitBtn: document.getElementById("submitBtn"),
+      nextBtn: document.getElementById("nextBtn"),
+      submitHint: document.getElementById("submitHint"),
+
+      totalVotes: document.getElementById("totalVotes"),
+      completeSets: document.getElementById("completeSets"),
+
+      r1A: document.getElementById("r1A"),
+      r1B: document.getElementById("r1B"),
+      r2A: document.getElementById("r2A"),
+      r2B: document.getElementById("r2B"),
+      r3A: document.getElementById("r3A"),
+      r3B: document.getElementById("r3B"),
+      r1ABar: document.getElementById("r1ABar"),
+      r1BBar: document.getElementById("r1BBar"),
+      r2ABar: document.getElementById("r2ABar"),
+      r2BBar: document.getElementById("r2BBar"),
+      r3ABar: document.getElementById("r3ABar"),
+      r3BBar: document.getElementById("r3BBar"),
+
+      r1Pref: document.getElementById("r1Pref"),
+      r1Tie: document.getElementById("r1Tie"),
+      r2Pref: document.getElementById("r2Pref"),
+      r2Tie: document.getElementById("r2Tie"),
+      r3Pref: document.getElementById("r3Pref"),
+      r3Tie: document.getElementById("r3Tie"),
+
+      interpretation: document.getElementById("interpretation"),
+      exportBtn: document.getElementById("exportBtn"),
+      resetBtn: document.getElementById("resetBtn"),
+
+      uploadA: document.getElementById("uploadA"),
+      uploadB: document.getElementById("uploadB"),
+      previewAInfo: document.getElementById("previewAInfo"),
+      previewBInfo: document.getElementById("previewBInfo"),
+      aImageWrap: document.getElementById("aImageWrap"),
+      bImageWrap: document.getElementById("bImageWrap"),
+      aImageWrap2: document.getElementById("aImageWrap2"),
+      bImageWrap2: document.getElementById("bImageWrap2")
+    };
+
+    function clampScore(n){
+      n = Number(n) || 1;
+      return Math.max(1, Math.min(10, n));
+    }
+
+    function loadData(){
+      try{
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : structuredClone(INITIAL_DATA);
+      }catch(e){
+        return structuredClone(INITIAL_DATA);
+      }
+    }
+
+    function saveData(data){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function loadImages(){
+      try{
+        const raw = localStorage.getItem(IMAGE_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : { aImage:"", bImage:"" };
+      }catch(e){
+        return { aImage:"", bImage:"" };
+      }
+    }
+
+    function saveImages(images){
+      localStorage.setItem(IMAGE_STORAGE_KEY, JSON.stringify(images));
+    }
+
+    function avg(arr, key){
+      if(!arr.length) return 0;
+      return arr.reduce((sum, item)=>sum + Number(item[key] || 0), 0) / arr.length;
+    }
+
+    function preferenceCounts(arr){
+      return arr.reduce((acc, item)=>{
+        if(item.a > item.b) acc.a += 1;
+        else if(item.b > item.a) acc.b += 1;
+        else acc.tie += 1;
+        return acc;
+      }, {a:0, b:0, tie:0});
+    }
+
+    function computeStats(data){
+      return {
+        round1: { a: avg(data.round1, "a"), b: avg(data.round1, "b"), pref: preferenceCounts(data.round1) },
+        round2: { a: avg(data.round2, "a"), b: avg(data.round2, "b"), pref: preferenceCounts(data.round2) },
+        round3: { a: avg(data.round3, "a"), b: avg(data.round3, "b"), pref: preferenceCounts(data.round3) },
+        totalVotes: data.round1.length + data.round2.length + data.round3.length,
+        completeSets: Math.min(data.round1.length, data.round2.length, data.round3.length)
+      };
+    }
+
+    function interpretationText(stats, data){
+      const textLead = stats.round1.a - stats.round1.b;
+      const imageLead = stats.round2.b - stats.round2.a;
+      const mixedLeadA = stats.round3.a - stats.round3.b;
+      const mixedLeadB = stats.round3.b - stats.round3.a;
+
+      if (!data.round1.length && !data.round2.length && !data.round3.length) {
+        return "暂无结果。先完成几轮投票，再看班级整体倾向。";
+      }
+      if (textLead > 0.5 && imageLead > 0.5 && mixedLeadB > 0.2) {
+        return "结果显示：同学们在只看文字时更认可 A，但只看图片时更偏向 B；当文字和图片同时出现后，B 仍然占优。这通常说明外貌信息对判断产生了明显影响。";
+      }
+      if (textLead > 0.5 && imageLead > 0.5 && mixedLeadA > 0.2) {
+        return "结果显示：同学们会受到外貌吸引，但当完整信息同时出现时，仍更看重 A 的能力与才华。这说明外貌会影响第一印象，但未完全覆盖对能力的判断。";
+      }
+      if (Math.abs(textLead) <= 0.5 && Math.abs(imageLead) <= 0.5 && Math.abs(stats.round3.a - stats.round3.b) <= 0.5) {
+        return "三轮评分差距都不大，说明班级在这组材料上没有形成非常明显的偏向。可以继续增加投票人数，观察趋势是否更稳定。";
+      }
+      return "结果存在一定差异，说明同学们的评价同时受文字信息与外貌信息影响。讲解时可以重点讨论：我们以为自己在评价能力，实际上会不会也被外貌悄悄带偏？";
+    }
+
+    function setBar(el, value, max){
+      el.style.width = ((value / Math.max(max, 1)) * 100).toFixed(2) + "%";
+    }
+
+    function renderStats(){
+      const data = loadData();
+      const stats = computeStats(data);
+
+      els.totalVotes.textContent = stats.totalVotes;
+      els.completeSets.textContent = stats.completeSets;
+
+      els.r1A.textContent = stats.round1.a.toFixed(2);
+      els.r1B.textContent = stats.round1.b.toFixed(2);
+      els.r2A.textContent = stats.round2.a.toFixed(2);
+      els.r2B.textContent = stats.round2.b.toFixed(2);
+      els.r3A.textContent = stats.round3.a.toFixed(2);
+      els.r3B.textContent = stats.round3.b.toFixed(2);
+
+      setBar(els.r1ABar, stats.round1.a, Math.max(stats.round1.a, stats.round1.b, 1));
+      setBar(els.r1BBar, stats.round1.b, Math.max(stats.round1.a, stats.round1.b, 1));
+      setBar(els.r2ABar, stats.round2.a, Math.max(stats.round2.a, stats.round2.b, 1));
+      setBar(els.r2BBar, stats.round2.b, Math.max(stats.round2.a, stats.round2.b, 1));
+      setBar(els.r3ABar, stats.round3.a, Math.max(stats.round3.a, stats.round3.b, 1));
+      setBar(els.r3BBar, stats.round3.b, Math.max(stats.round3.a, stats.round3.b, 1));
+
+      els.r1Pref.textContent = `A ${stats.round1.pref.a} / B ${stats.round1.pref.b}`;
+      els.r1Tie.textContent = `平票 ${stats.round1.pref.tie} 人`;
+      els.r2Pref.textContent = `A ${stats.round2.pref.a} / B ${stats.round2.pref.b}`;
+      els.r2Tie.textContent = `平票 ${stats.round2.pref.tie} 人`;
+      els.r3Pref.textContent = `A ${stats.round3.pref.a} / B ${stats.round3.pref.b}`;
+      els.r3Tie.textContent = `平票 ${stats.round3.pref.tie} 人`;
+
+      els.interpretation.textContent = interpretationText(stats, data);
+    }
+
+    function renderRound(){
+      const titles = {
+        1: "第一轮：只看文字描述",
+        2: "第二轮：只看图片印象",
+        3: "第三轮：文字 + 图片一起看"
+      };
+      els.roundTitle.textContent = titles[currentRound];
+      els.roundPill.textContent = `第 ${currentRound} / 3 轮`;
+
+      els.round1View.classList.toggle("hidden", currentRound !== 1);
+      els.round2View.classList.toggle("hidden", currentRound !== 2);
+      els.round3View.classList.toggle("hidden", currentRound !== 3);
+
+      els.submitBtn.classList.toggle("hidden", submitted);
+      els.nextBtn.classList.toggle("hidden", !submitted);
+      els.nextBtn.textContent = currentRound < 3 ? "进入下一轮" : "重新开始下一组投票";
+      els.submitHint.textContent = submitted ? "本轮已提交成功。可以进入下一轮。" : "同一设备可连续进行多组投票，结果会累计。";
+    }
+
+    function updateScoreLabels(){
+      els.aScoreLabel.textContent = clampScore(els.aScore.value);
+      els.bScoreLabel.textContent = clampScore(els.bScore.value);
+    }
+
+    function resetRoundScores(){
+      if(currentRound === 1){
+        els.aScore.value = 8;
+        els.bScore.value = 4;
+      }else if(currentRound === 2){
+        els.aScore.value = 5;
+        els.bScore.value = 7;
+      }else{
+        els.aScore.value = 7;
+        els.bScore.value = 6;
+      }
+      updateScoreLabels();
+    }
+
+    function submitVote(){
+      const data = loadData();
+      const payload = {
+        voter: els.voterName.value.trim() || `匿名同学 ${Date.now().toString().slice(-4)}`,
+        a: clampScore(els.aScore.value),
+        b: clampScore(els.bScore.value),
+        time: new Date().toISOString()
+      };
+      data["round" + currentRound].push(payload);
+      saveData(data);
+      submitted = true;
+      renderRound();
+      renderStats();
+    }
+
+    function nextRound(){
+      submitted = false;
+      els.voterName.value = "";
+      if(currentRound < 3){
+        currentRound += 1;
+      }else{
+        currentRound = 1;
+      }
+      resetRoundScores();
+      renderRound();
+    }
+
+    function exportJson(){
+      const images = loadImages();
+      const data = loadData();
+      const blob = new Blob(
+        [JSON.stringify({ data, images, exportedAt: new Date().toISOString() }, null, 2)],
+        { type: "application/json" }
+      );
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "vote-results.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function clearAll(){
+      if(!confirm("确定要清空本机投票数据和已上传图片吗？")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(IMAGE_STORAGE_KEY);
+      currentRound = 1;
+      submitted = false;
+      els.voterName.value = "";
+      els.uploadA.value = "";
+      els.uploadB.value = "";
+      resetRoundScores();
+      renderStoredImages();
+      renderRound();
+      renderStats();
+    }
+
+    function setImagePreview(target, dataUrl, type){
+      target.innerHTML = "";
+      if(dataUrl){
+        const img = document.createElement("img");
+        img.src = dataUrl;
+        img.alt = type;
+        target.appendChild(img);
+      }else{
+        const div = document.createElement("div");
+        div.className = type === "A" ? "fallbackA" : "fallbackB";
+        div.textContent = "未上传图片 · 使用示意图";
+        target.appendChild(div);
+      }
+    }
+
+    function renderStoredImages(){
+      const images = loadImages();
+      setImagePreview(els.aImageWrap, images.aImage, "A");
+      setImagePreview(els.aImageWrap2, images.aImage, "A");
+      setImagePreview(els.bImageWrap, images.bImage, "B");
+      setImagePreview(els.bImageWrap2, images.bImage, "B");
+      els.previewAInfo.textContent = images.aImage ? "已上传 A 图片" : "未上传";
+      els.previewBInfo.textContent = images.bImage ? "已上传 B 图片" : "未上传";
+    }
+
+    function bindUpload(input, key){
+      input.addEventListener("change", (e)=>{
+        const file = e.target.files && e.target.files[0];
+        if(!file) return;
+        const reader = new FileReader();
+        reader.onload = function(){
+          const images = loadImages();
+          images[key] = String(reader.result);
+          saveImages(images);
+          renderStoredImages();
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    els.aScore.addEventListener("input", updateScoreLabels);
+    els.bScore.addEventListener("input", updateScoreLabels);
+    els.submitBtn.addEventListener("click", submitVote);
+    els.nextBtn.addEventListener("click", nextRound);
+    els.exportBtn.addEventListener("click", exportJson);
+    els.resetBtn.addEventListener("click", clearAll);
+    bindUpload(els.uploadA, "aImage");
+    bindUpload(els.uploadB, "bImage");
+
+    resetRoundScores();
+    renderRound();
+    renderStats();
+    renderStoredImages();
+  </script>
+</body>
+</html>
